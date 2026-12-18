@@ -17,6 +17,16 @@ function parseSync(input, options) {
     return rows;
 }
 
+// A final empty field is still present when the file ends without a newline (#31).
+assert.deepStrictEqual(
+    parseSync('id,name,specials\n1,John Doe,\n2,Jane Doe,', { columnsFromHeader: true }),
+    [{ id: '1', name: 'John Doe', specials: '' }, { id: '2', name: 'Jane Doe', specials: '' }]
+);
+assert.deepStrictEqual(parseSync('a,,""', {}), [['a', '', '']]);
+assert.deepStrictEqual(parseSync('""', {}), [['']]);
+assert.deepStrictEqual(parseSync('', {}), []);
+assert.deepStrictEqual(parseSync('# ignored"', { comment: '#' }), []);
+
 // A bare CR (old Mac-style line ending) not immediately followed by LF,
 // with ordinary characters in between, must not be confused with a CRLF
 // pair by the time a real LF is reached later on.
